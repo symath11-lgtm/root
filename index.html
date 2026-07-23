@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제곱근 연산 확인하기</title>
+  <style>
+    :root {
+      --blue: #2878ee;
+      --blue-dark: #1761d2;
+      --green: #35ad49;
+      --purple: #7c4dde;
+      --red: #f34d62;
+      --text: #101321;
+      --muted: #60697b;
+      --line: #e1e7ef;
+      --panel: #ffffff;
+      --bg: #f8fbff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .intro-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .intro-card {
+      width: min(650px, 100%);
+      padding: 48px 34px;
+      border: 1px solid rgba(40, 120, 238, .12);
+      border-radius: 28px;
+      background: rgba(255,255,255,.96);
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(35, 67, 120, .16);
+    }
+
+    .intro-icon {
+      margin-bottom: 12px;
+      font-size: 4.3rem;
+    }
+
+    .intro-card h2 {
+      margin: 0 0 18px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      letter-spacing: -0.04em;
+    }
+
+    .intro-card p {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    .score-rule {
+      margin-top: 14px !important;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #eef6ff;
+      color: #1767d5 !important;
+      font-weight: 850;
+    }
+
+    .intro-start-button {
+      margin-top: 25px;
+      padding: 16px 48px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #327ef1, #1767e4);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(32, 102, 220, .3);
+      transition: .16s ease;
+    }
+
+    .intro-start-button:hover {
+      transform: translateY(-2px);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(39, 120, 238, 0.07), transparent 30%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .page {
+      width: min(1500px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 18px 0 22px;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      padding: 4px 10px 14px;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(2rem, 4vw, 3.35rem);
+      font-weight: 950;
+      letter-spacing: -0.055em;
+      line-height: 1.1;
+    }
+
+    .title-wrap {
+      padding-left: 250px;
+    }
+
+    .count-picker {
+      min-width: 520px;
+    }
+
+    .count-picker-label {
+      margin-bottom: 8px;
+      font-size: 1.03rem;
+      font-weight: 850;
+    }
+
+
+    .count-picker-label small {
+      display: block;
+      margin-top: 3px;
+      color: #6f8198;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .count-buttons {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+    }
+
+    .count-button {
+      position: relative;
+      z-index: 21;
+      pointer-events: auto;
+      min-width: 58px;
+      height: 54px;
+      border: 1px solid #d9e0ea;
+      border-radius: 10px;
+      background: #fff;
+      color: #111525;
+      font-size: 1.18rem;
+      font-weight: 850;
+      box-shadow: 0 3px 9px rgba(27, 43, 74, 0.08);
+      transition: 0.16s ease;
+    }
+
+    .count-button:hover {
+      transform: translateY(-2px);
+      border-color: #9ec1fb;
+    }
+
+    .count-button.active {
+      border-color: var(--blue);
+      background: linear-gradient(145deg, #3989f8, #1768e7);
+      color: #fff;
+      box-shadow: 0 7px 15px rgba(40, 120, 238, 0.24);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .main-panel {
+      min-width: 0;
+    }
+
+    .instruction {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #edf6ff, #e7f2ff);
+      font-size: clamp(1rem, 1.6vw, 1.34rem);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .instruction strong {
+      color: #1666d6;
+    }
+
+    .bulb {
+      font-size: 1.45rem;
+    }
+
+    .board-wrap {
+      padding: 30px 50px 18px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 24px 34px;
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    .board.cards-10,
+    .board.cards-12,
+    .board.cards-14,
+    .board.cards-16,
+    .board.cards-18,
+    .board.cards-20 {
+      grid-template-columns: repeat(5, minmax(115px, 1fr));
+      gap: 18px 22px;
+    }
+
+    .memory-card {
+      position: relative;
+      min-height: 225px;
+      padding: 0;
+      border: 0;
+      border-radius: 15px;
+      background: transparent;
+      perspective: 1000px;
+    }
+
+    .board.cards-14 .memory-card,
+    .board.cards-16 .memory-card,
+    .board.cards-18 .memory-card,
+    .board.cards-20 .memory-card {
+      min-height: 165px;
+    }
+
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(.2,.75,.2,1);
+      box-shadow:
+        0 5px 11px rgba(29, 50, 80, 0.18),
+        0 0 0 4px #fff;
+    }
+
+    .memory-card.flipped .card-inner,
+    .memory-card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border-radius: inherit;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .card-front {
+      border: 2px solid #317ff0;
+      background:
+        linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%),
+        linear-gradient(45deg, rgba(255,255,255,.045) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.045) 75%),
+        linear-gradient(145deg, #4b97f6, #2b78e8);
+      background-position: 0 0, 28px 28px, 0 0;
+      background-size: 56px 56px, 56px 56px, auto;
+      color: #fff;
+    }
+
+    .question-mark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(4.4rem, 7vw, 6.8rem);
+      font-weight: 700;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 4px 5px rgba(23, 83, 171, .32);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      border: 2px solid #d8e3f5;
+      background: #fff;
+      color: #10131d;
+      text-align: center;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: clamp(1.35rem, 2.6vw, 2.15rem);
+      font-weight: 600;
+    }
+
+    .card-back math {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-size: 1.08em;
+    }
+
+    .memory-card:not(.matched):not(.flipped):hover .card-inner {
+      transform: translateY(-4px);
+    }
+
+    .memory-card.matched {
+      cursor: default;
+    }
+
+    .memory-card.matched .card-back {
+      border-color: #79cb89;
+      background: #f2fff5;
+    }
+
+    .correct-mark {
+      position: absolute;
+      z-index: 4;
+      top: 9px;
+      right: 9px;
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      background: var(--pair-color, var(--green));
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 950;
+      opacity: 0;
+      transform: scale(.2);
+      transition: .25s ease;
+      box-shadow: 0 4px 12px rgba(30, 160, 70, .3);
+    }
+
+    .memory-card.matched .correct-mark {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .start-row {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 7px;
+    }
+
+    .start-button {
+      min-width: 355px;
+      padding: 18px 34px;
+      border: 0;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #327ef1, #1767e4);
+      color: #fff;
+      font-size: 1.65rem;
+      font-weight: 900;
+      box-shadow: 0 6px 12px rgba(32, 102, 220, .28);
+      transition: .16s ease;
+    }
+
+    .start-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 18px rgba(32, 102, 220, .32);
+    }
+
+    .bottom-guide {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 1.03rem;
+      color: #283048;
+    }
+
+    .bottom-guide strong {
+      color: var(--red);
+    }
+
+    .side-panel {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 650px;
+      padding: 12px 22px;
+      border: 1px solid #e4e9f0;
+      border-radius: 18px;
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 5px 15px rgba(37, 52, 77, .07);
+    }
+
+    .status {
+      padding: 26px 0;
+      text-align: center;
+    }
+
+    .status + .status {
+      border-top: 1px solid var(--line);
+    }
+
+    .status-label {
+      margin-bottom: 10px;
+      font-size: 1.16rem;
+      font-weight: 700;
+    }
+
+    .timer {
+      font-family: Arial, sans-serif;
+      font-size: 3.35rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .timer.warning {
+      color: var(--red);
+      animation: pulse .7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      to { transform: scale(1.06); }
+    }
+
+    .number-line {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .status-number {
+      font-family: Arial, sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .score-number {
+      color: var(--green);
+    }
+
+    .attempt-number {
+      color: var(--blue);
+    }
+
+    .pair-number {
+      color: var(--purple);
+    }
+
+    .unit {
+      font-size: 1.55rem;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, .55);
+      backdrop-filter: blur(5px);
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: min(470px, 100%);
+      padding: 35px 28px;
+      border-radius: 22px;
+      background: #fff;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+
+    .modal-icon {
+      font-size: 3.8rem;
+    }
+
+    .modal h2 {
+      margin: 8px 0;
+      font-size: 2rem;
+    }
+
+    .final-score {
+      margin: 12px 0;
+      color: var(--blue);
+      font-size: 3rem;
+      font-weight: 950;
+    }
+
+    .modal p {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .challenge-message {
+      margin-top: -4px;
+      color: var(--blue) !important;
+      font-weight: 850;
+    }
+
+    .modal button {
+      margin-top: 12px;
+      padding: 13px 28px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 850;
+    }
+
+
+
+    /* 맞힌 짝은 체크 표시와 같은 계열의 색으로 카드 전체를 표시합니다. */
+    .card.matched .card-front,
+    .card.matched .card-back,
+    .memory-card.matched .card-front,
+    .memory-card.matched .card-back {
+      background: var(--pair-soft-color, #e7f7e9) !important;
+      border-color: var(--pair-color, #35ad49) !important;
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--pair-color, #35ad49) 20%, transparent),
+        0 8px 20px color-mix(in srgb, var(--pair-color, #35ad49) 15%, transparent) !important;
+    }
+
+    .card.matched,
+    .memory-card.matched {
+      --matched-card-background: var(--pair-soft-color, #e7f7e9);
+    }
+
+    /* color-mix를 지원하지 않는 브라우저에서도 배경과 테두리는 유지됩니다. */
+    @supports not (color: color-mix(in srgb, white, black)) {
+      .card.matched .card-front,
+      .card.matched .card-back,
+      .memory-card.matched .card-front,
+      .memory-card.matched .card-back {
+        box-shadow: 0 8px 20px rgba(35, 70, 120, .14) !important;
+      }
+    }
+
+
+    .change-count-button {
+      justify-self: end;
+      min-width: 132px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2878ee, #5a99f2);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(40, 120, 238, .22);
+      cursor: pointer;
+      font: inherit;
+      line-height: 1.15;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .change-count-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 11px 22px rgba(40, 120, 238, .28);
+    }
+
+    .change-count-button span,
+    .change-count-button strong {
+      display: block;
+    }
+
+    .change-count-button span {
+      font-size: .84rem;
+      font-weight: 750;
+      opacity: .9;
+    }
+
+    .change-count-button strong {
+      margin-top: 3px;
+      font-size: 1.08rem;
+      font-weight: 950;
+    }
+
+    .change-count-modal {
+      max-width: 520px;
+    }
+
+    .change-count-message {
+      margin: 14px auto 18px;
+      max-width: 430px;
+      color: #4f6077 !important;
+      font-weight: 700;
+      white-space: pre-line;
+    }
+
+    .modal-choice-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .modal .choice-button {
+      min-width: 112px;
+      margin-top: 0;
+    }
+
+    .modal .no-button {
+      background: #e8edf5;
+      color: #40516a;
+    }
+
+    .modal-count-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(68px, 1fr));
+      gap: 10px;
+      margin: 18px 0 8px;
+    }
+
+    .modal .modal-count-button {
+      margin-top: 0;
+      padding: 14px 8px;
+      border-radius: 14px;
+      background: #edf4ff;
+      color: #2165bd;
+      border: 2px solid #cfe0f7;
+      font-weight: 950;
+    }
+
+    .modal .modal-count-button:hover {
+      background: #2878ee;
+      color: #fff;
+      border-color: #2878ee;
+    }
+
+    .modal .modal-count-button.current {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .modal .selection-cancel-button {
+      margin-top: 14px;
+      background: transparent;
+      color: #617188;
+      border: 1px solid #cfd9e6;
+    }
+
+    @media (max-width: 560px) {
+      .change-count-button {
+        justify-self: center;
+      }
+
+      .modal-count-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .high-score-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #f7faff;
+      border: 1px solid #dce9fb;
+    }
+
+    .high-score-title {
+      margin-bottom: 10px;
+      color: #1767d5;
+      font-weight: 900;
+    }
+
+    .high-score-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .high-score-item {
+      padding: 9px 5px;
+      border-radius: 10px;
+      background: #fff;
+      color: #3e4d63;
+      font-size: .92rem;
+      font-weight: 800;
+      box-shadow: 0 2px 7px rgba(36, 70, 120, .08);
+    }
+
+    .score-breakdown {
+      margin: 18px auto 12px;
+      padding: 15px 18px;
+      max-width: 390px;
+      border-radius: 15px;
+      background: #f7faff;
+      border: 1px solid #dce8f8;
+      text-align: left;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 7px 2px;
+      color: #45536a;
+      font-weight: 800;
+    }
+
+    .score-row.penalty strong {
+      color: #e05252;
+    }
+
+    .score-row.total {
+      margin-top: 7px;
+      padding-top: 12px;
+      border-top: 2px solid #cddcf1;
+      color: #1767d5;
+      font-size: 1.12rem;
+    }
+
+    .new-record {
+      margin: 8px 0 0;
+      color: #ef8b18;
+      font-weight: 950;
+      font-size: 1.08rem;
+    }
+
+    @media (max-width: 520px) {
+      .high-score-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 1150px) {
+      .title-wrap {
+        padding-left: 0;
+      }
+
+      .header {
+        grid-template-columns: 1fr;
+        align-items: center;
+      }
+
+      .count-picker {
+        min-width: 0;
+        justify-self: center;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .status {
+        padding: 18px 8px;
+      }
+
+      .status + .status {
+        border-top: 0;
+        border-left: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 14px, 1500px);
+      }
+
+  
+    .count-picker-label small {
+      display: block;
+      margin-top: 3px;
+      color: #6f8198;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .count-buttons {
+      position: relative;
+      z-index: 20;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .count-button {
+      position: relative;
+      z-index: 21;
+      pointer-events: auto;
+        min-width: 48px;
+        height: 46px;
+      }
+
+      .instruction {
+        padding: 12px 14px;
+      }
+
+      .board-wrap {
+        padding: 18px 5px 12px;
+      }
+
+      .board,
+      .board.cards-10,
+      .board.cards-12,
+      .board.cards-14,
+      .board.cards-16,
+      .board.cards-18,
+      .board.cards-20 {
+        grid-template-columns: repeat(4, minmax(68px, 1fr));
+        gap: 11px;
+      }
+
+      .memory-card,
+      .board.cards-14 .memory-card,
+      .board.cards-16 .memory-card,
+      .board.cards-18 .memory-card,
+      .board.cards-20 .memory-card {
+        min-height: 118px;
+      }
+
+      .question-mark {
+        font-size: 4rem;
+      }
+
+      .side-panel {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .status + .status {
+        border-left: 0;
+      }
+
+      .status:nth-child(even) {
+        border-left: 1px solid var(--line);
+      }
+
+      .status:nth-child(n+3) {
+        border-top: 1px solid var(--line);
+      }
+
+      .start-button {
+        min-width: min(355px, 90%);
+        font-size: 1.35rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .board,
+      .board.cards-10,
+      .board.cards-12,
+      .board.cards-14,
+      .board.cards-16,
+      .board.cards-18,
+      .board.cards-20 {
+        grid-template-columns: repeat(3, minmax(70px, 1fr));
+      }
+
+      .memory-card,
+      .board.cards-14 .memory-card,
+      .board.cards-16 .memory-card,
+      .board.cards-18 .memory-card,
+      .board.cards-20 .memory-card {
+        min-height: 105px;
+      }
+    }
+  
+    /* 장수별 카드 배열: 8=4×2, 12=4×3, 16=4×4, 20=5×4 */
+    .board.cards-8,
+    .board.cards-12,
+    .board.cards-16 {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+
+    .board.cards-20 {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    }
+
+    .board.cards-8,
+    .board.cards-12,
+    .board.cards-16,
+    .board.cards-20 {
+      width: 100%;
+      max-width: 1120px;
+      gap: clamp(10px, 1.5vw, 22px) !important;
+    }
+
+    .board.cards-8 .memory-card,
+    .board.cards-12 .memory-card,
+    .board.cards-16 .memory-card,
+    .board.cards-20 .memory-card {
+      min-width: 0;
+      min-height: clamp(130px, 17vh, 215px);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .score-board-button {
+      min-width: 132px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #7250c9, #9876e5);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(114, 80, 201, .22);
+      cursor: pointer;
+      font: inherit;
+      line-height: 1.15;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+
+    .score-board-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 11px 22px rgba(114, 80, 201, .28);
+    }
+
+    .score-board-button span,
+    .score-board-button strong {
+      display: block;
+    }
+
+    .score-board-button span {
+      font-size: .84rem;
+      font-weight: 750;
+      opacity: .92;
+    }
+
+    .score-board-button strong {
+      margin-top: 3px;
+      font-size: 1.08rem;
+      font-weight: 950;
+    }
+
+    .score-board-modal {
+      max-width: 580px;
+    }
+
+    .score-board-description {
+      color: #627187 !important;
+      margin-bottom: 14px !important;
+      font-weight: 700;
+    }
+
+    .score-board-list,
+    .high-score-list {
+      display: grid;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .score-record-item,
+    .high-score-item {
+      display: grid;
+      grid-template-columns: 58px 90px 66px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #f4f7fc;
+      border: 1px solid #dfe7f2;
+      color: #40516a;
+      font-weight: 800;
+    }
+
+    .score-record-rank {
+      color: #7050bd;
+      font-weight: 950;
+    }
+
+    .score-record-score {
+      color: #145fbd;
+      font-weight: 950;
+      text-align: right;
+    }
+
+
+    .score-record-count {
+      color: #3f6c4a;
+      font-size: .86rem;
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .score-record-date {
+      color: #68778c;
+      font-size: .88rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .empty-score-record {
+      padding: 22px 12px;
+      border-radius: 12px;
+      background: #f5f7fb;
+      color: #7a8799;
+      text-align: center;
+      font-weight: 750;
+    }
+
+    .modal .close-score-board-button {
+      margin-top: 18px;
+      background: #7250c9;
+    }
+
+    @media (max-width: 760px) {
+      .header-actions {
+        justify-content: center;
+      }
+
+      .board-wrap {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .board.cards-20 {
+        gap: 8px !important;
+      }
+
+      .score-record-item,
+      .high-score-item {
+        grid-template-columns: 44px 68px 54px 1fr;
+        gap: 6px;
+        padding: 9px 8px;
+      }
+
+  
+    .score-record-count {
+      color: #3f6c4a;
+      font-size: .86rem;
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .score-record-date {
+        font-size: .75rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <section id="introScreen" class="intro-screen">
+    <div class="intro-card">
+      <div class="intro-icon">🧠</div>
+      <h2>제곱근 연산 메모리 게임</h2>
+      <p>서로 같은 값을 나타내는 두 카드를 찾아보세요.</p>
+            <p class="score-rule">시도 횟수(오답 수)와 소요시간을 고려해 점수가 계산됩니다.</p>
+      <div class="high-score-box">
+        <div class="high-score-title">🏆 통합 최고점수</div>
+        <div id="highScoreList" class="high-score-list"></div>
+      </div>
+      <button id="introStartButton" class="intro-start-button" type="button">시작하기</button>
+    </div>
+  </section>
+
+  <main id="gamePage" class="page" hidden>
+    <header class="header">
+      <div class="title-wrap">
+        <h1>제곱근 연산 확인하기</h1>
+      </div>
+
+      <div class="header-actions">
+        <button id="scoreBoardButton" class="score-board-button" type="button" aria-label="점수 기록 확인하기">
+          <span>점수 기록</span>
+          <strong>확인하기</strong>
+        </button>
+        <button id="changeCountButton" class="change-count-button" type="button" aria-label="카드 장수 변경하기">
+          <span>카드 장수</span>
+          <strong>변경하기</strong>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="main-panel">
+        <div class="instruction">
+          <span class="bulb">💡</span>
+          <span>
+            <strong>같은 값을 나타내는 두 카드를</strong> 찾아보세요!
+            (예:
+            <math aria-label="루트 8">
+              <msqrt><mn>8</mn></msqrt>
+            </math>
+            과
+            <math aria-label="2 루트 2">
+              <mn>2</mn><msqrt><mn>2</mn></msqrt>
+            </math>
+            는 같은 값!)
+          </span>
+        </div>
+
+        <div class="board-wrap">
+          <div id="board" class="board cards-8" aria-label="제곱근 메모리 게임판"></div>
+        </div>
+<p class="bottom-guide">
+          ⭐ 오답 카드는 <strong>0.5초</strong> 후 다시 뒤집혀요.
+          적은 오답과 짧은 시간으로 모든 짝을 찾아보세요!
+        </p>
+      </section>
+
+      <aside class="side-panel">
+        <div class="status">
+          <div class="status-label">소요 시간</div>
+          <div id="timer" class="timer">00:00</div>
+        </div>
+
+        <div class="status">
+          <div class="status-label">현재 점수</div>
+          <div class="number-line">
+            <span id="score" class="status-number score-number">0</span>
+            <span class="unit">점</span>
+          </div>
+        </div>
+
+        <div class="status">
+          <div class="status-label">오답 횟수</div>
+          <div class="number-line">
+            <span id="mistakes" class="status-number attempt-number">0</span>
+            <span class="unit">회</span>
+          </div>
+        </div>
+
+        <div class="status">
+          <div class="status-label">남은 짝 수</div>
+          <div class="number-line">
+            <span id="remainingPairs" class="status-number pair-number">4</span>
+            <span class="unit">짝</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+
+
+  <div id="scoreBoardOverlay" class="overlay" hidden>
+    <div class="modal score-board-modal" role="dialog" aria-modal="true" aria-labelledby="scoreBoardTitle">
+      <div class="modal-icon">🏆</div>
+      <h2 id="scoreBoardTitle">통합 최고점수</h2>
+      <p class="score-board-description">카드 장수별 점수를 보정해 높은 점수 순으로 기록합니다.</p>
+      <div id="scoreBoardList" class="score-board-list"></div>
+      <button id="closeScoreBoard" class="close-score-board-button" type="button">게임 계속하기</button>
+    </div>
+  </div>
+
+  <div id="changeCountOverlay" class="overlay change-count-overlay" hidden>
+    <div class="modal change-count-modal" role="dialog" aria-modal="true" aria-labelledby="changeCountTitle">
+      <div id="changeConfirmStep">
+        <div class="modal-icon">🔄</div>
+        <h2 id="changeCountTitle">카드 장수 변경</h2>
+        <p id="changeCountMessage" class="change-count-message"></p>
+        <div class="modal-choice-buttons">
+          <button id="confirmChangeYes" class="choice-button yes-button" type="button">네</button>
+          <button id="confirmChangeNo" class="choice-button no-button" type="button">아니오</button>
+        </div>
+      </div>
+
+      <div id="changeSelectStep" hidden>
+        <div class="modal-icon">🃏</div>
+        <h2>새 카드 장수 선택</h2>
+        <p class="change-count-message">새로 시작할 카드 장수를 선택하세요.</p>
+        <div class="modal-count-buttons" aria-label="새 카드 장수 선택">
+          <button class="modal-count-button" data-new-count="8" type="button">8장</button>
+          <button class="modal-count-button" data-new-count="12" type="button">12장</button>
+          <button class="modal-count-button" data-new-count="16" type="button">16장</button>
+          <button class="modal-count-button" data-new-count="20" type="button">20장</button>
+        </div>
+        <button id="cancelCountSelection" class="selection-cancel-button" type="button">현재 게임 계속하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultOverlay" class="overlay" hidden>
+    <div class="modal">
+      <div class="modal-icon">🏆</div>
+      <h2 id="resultTitle">게임 종료!</h2>
+      <div class="final-score"><span id="finalScore">0</span>점</div>
+      <p id="resultMessage"></p>
+      <div class="score-breakdown">
+        <div class="score-row"><span>기준점수</span><strong><span id="baseScoreResult">0</span>점</strong></div>
+        <div class="score-row penalty"><span>시도 감점</span><strong>-<span id="mistakePenaltyResult">0</span>점</strong></div>
+        <div class="score-row penalty"><span>시간 감점</span><strong>-<span id="timePenaltyResult">0</span>점</strong></div>
+        <div class="score-row total"><span>최종 점수</span><strong><span id="totalScoreResult">0</span>점</strong></div>
+      </div>
+      <p id="newRecordMessage" class="new-record"></p>
+      <p id="challengeMessage" class="challenge-message"></p>
+      <button id="restartButton" type="button">처음 화면으로</button>
+    </div>
+  </div>
+
+  <script>
+    const introScreen = document.getElementById("introScreen");
+    const gamePage = document.getElementById("gamePage");
+    const introStartButton = document.getElementById("introStartButton");
+    const board = document.getElementById("board");
+    const changeCountButton = document.getElementById("changeCountButton");
+    const scoreBoardButton = document.getElementById("scoreBoardButton");
+    const scoreBoardOverlay = document.getElementById("scoreBoardOverlay");
+    const scoreBoardList = document.getElementById("scoreBoardList");
+    const closeScoreBoard = document.getElementById("closeScoreBoard");
+    const changeCountOverlay = document.getElementById("changeCountOverlay");
+    const changeConfirmStep = document.getElementById("changeConfirmStep");
+    const changeSelectStep = document.getElementById("changeSelectStep");
+    const changeCountMessage = document.getElementById("changeCountMessage");
+    const confirmChangeYes = document.getElementById("confirmChangeYes");
+    const confirmChangeNo = document.getElementById("confirmChangeNo");
+    const cancelCountSelection = document.getElementById("cancelCountSelection");
+    const modalCountButtons = [...document.querySelectorAll(".modal-count-button")];
+    const timerEl = document.getElementById("timer");
+    const scoreEl = document.getElementById("score");
+    const mistakesEl = document.getElementById("mistakes");
+    const remainingPairsEl = document.getElementById("remainingPairs");
+    const resultOverlay = document.getElementById("resultOverlay");
+    const resultTitle = document.getElementById("resultTitle");
+    const finalScoreEl = document.getElementById("finalScore");
+    const resultMessage = document.getElementById("resultMessage");
+    const challengeMessage = document.getElementById("challengeMessage");
+    const restartButton = document.getElementById("restartButton");
+    const highScoreList = document.getElementById("highScoreList");
+    const baseScoreResult = document.getElementById("baseScoreResult");
+    const mistakePenaltyResult = document.getElementById("mistakePenaltyResult");
+    const timePenaltyResult = document.getElementById("timePenaltyResult");
+    const totalScoreResult = document.getElementById("totalScoreResult");
+    const newRecordMessage = document.getElementById("newRecordMessage");
+
+    const WRONG_DELAY = 500; // 0.5초
+    const pairColors = [
+      { strong: "#35ad49", soft: "#e7f7e9" },
+      { strong: "#2878ee", soft: "#e7f0ff" },
+      { strong: "#7c4dde", soft: "#f0e9ff" },
+      { strong: "#f08b2f", soft: "#fff0e2" },
+      { strong: "#e84d78", soft: "#ffe8ef" },
+      { strong: "#14a7a0", soft: "#e3f7f5" },
+      { strong: "#b06bce", soft: "#f4e8fa" },
+      { strong: "#6b8e23", soft: "#f0f5df" },
+      { strong: "#df6a2e", soft: "#ffebe2" },
+      { strong: "#4a78c2", soft: "#e8effa" }
+    ];
+    let selectedCardCount = 8;
+    let firstCard = null;
+    let secondCard = null;
+    let boardLocked = false;
+    let gameRunning = false;
+    let changeDialogWasRunning = false;
+    let boardLockedBeforeDialog = false;
+    let scoreBoardWasRunning = false;
+    let boardLockedBeforeScoreBoard = false;
+    let score = 0;
+    let mistakes = 0;
+    let matchedPairs = 0;
+    let totalPairs = 4;
+    let elapsedSeconds = 0;
+    let timerId = null;
+    let mismatchTimer = null;
+
+    const m = {
+      n: n => `<mn>${n}</mn>`,
+      sqrt: content => `<msqrt>${content}</msqrt>`,
+      row: content => `<mrow>${content}</mrow>`,
+      op: symbol => `<mo>${symbol}</mo>`,
+      sup: (base, exponent) => `<msup>${base}${exponent}</msup>`
+    };
+
+    function math(content, label = "") {
+      return `<math aria-label="${label}">${content}</math>`;
+    }
+
+    const pairs = [
+      { a: math(m.sqrt(m.n(49)), "루트 49"), b: "7" },
+      { a: math(m.sqrt(m.n(81)), "루트 81"), b: "9" },
+      { a: math(m.sqrt(m.n(121)), "루트 121"), b: "11" },
+      { a: math(m.sqrt(m.n(144)), "루트 144"), b: "12" },
+
+      { a: math(m.sqrt(m.n(18)), "루트 18"), b: math(`${m.n(3)}${m.sqrt(m.n(2))}`, "3 루트 2") },
+      { a: math(m.sqrt(m.n(20)), "루트 20"), b: math(`${m.n(2)}${m.sqrt(m.n(5))}`, "2 루트 5") },
+      { a: math(m.sqrt(m.n(27)), "루트 27"), b: math(`${m.n(3)}${m.sqrt(m.n(3))}`, "3 루트 3") },
+      { a: math(m.sqrt(m.n(32)), "루트 32"), b: math(`${m.n(4)}${m.sqrt(m.n(2))}`, "4 루트 2") },
+      { a: math(m.sqrt(m.n(45)), "루트 45"), b: math(`${m.n(3)}${m.sqrt(m.n(5))}`, "3 루트 5") },
+      { a: math(m.sqrt(m.n(48)), "루트 48"), b: math(`${m.n(4)}${m.sqrt(m.n(3))}`, "4 루트 3") },
+      { a: math(m.sqrt(m.n(50)), "루트 50"), b: math(`${m.n(5)}${m.sqrt(m.n(2))}`, "5 루트 2") },
+      { a: math(m.sqrt(m.n(72)), "루트 72"), b: math(`${m.n(6)}${m.sqrt(m.n(2))}`, "6 루트 2") },
+      { a: math(m.sqrt(m.n(75)), "루트 75"), b: math(`${m.n(5)}${m.sqrt(m.n(3))}`, "5 루트 3") },
+      { a: math(m.sqrt(m.n(98)), "루트 98"), b: math(`${m.n(7)}${m.sqrt(m.n(2))}`, "7 루트 2") },
+      { a: math(m.sqrt(m.n(108)), "루트 108"), b: math(`${m.n(6)}${m.sqrt(m.n(3))}`, "6 루트 3") },
+      { a: math(m.sqrt(m.n(125)), "루트 125"), b: math(`${m.n(5)}${m.sqrt(m.n(5))}`, "5 루트 5") },
+
+      {
+        a: math(`${m.sqrt(m.n(12))}${m.op("×")}${m.sqrt(m.n(3))}`, "루트 12 곱하기 루트 3"),
+        b: "6"
+      },
+      {
+        a: math(`${m.sqrt(m.n(5))}${m.op("×")}${m.sqrt(m.n(20))}`, "루트 5 곱하기 루트 20"),
+        b: "10"
+      },
+      {
+        a: math(`${m.sqrt(m.n(45))}${m.op("÷")}${m.sqrt(m.n(5))}`, "루트 45 나누기 루트 5"),
+        b: "3"
+      },
+      {
+        a: math(`${m.n(2)}${m.sqrt(m.n(3))}${m.op("+")}${m.n(5)}${m.sqrt(m.n(3))}`, "2 루트 3 더하기 5 루트 3"),
+        b: math(`${m.n(7)}${m.sqrt(m.n(3))}`, "7 루트 3")
+      },
+      {
+        a: math(`${m.n(8)}${m.sqrt(m.n(2))}${m.op("−")}${m.n(3)}${m.sqrt(m.n(2))}`, "8 루트 2 빼기 3 루트 2"),
+        b: math(`${m.n(5)}${m.sqrt(m.n(2))}`, "5 루트 2")
+      },
+      {
+        a: math(m.sup(m.row(`${m.op("(")}${m.sqrt(m.n(7))}${m.op(")")}`), m.n(2)), "루트 7의 제곱"),
+        b: "7"
+      }
+    ];
+
+    function shuffle(array) {
+      const result = [...array];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function makeDeck() {
+      totalPairs = selectedCardCount / 2;
+      const selectedPairs = shuffle(pairs).slice(0, totalPairs);
+      return shuffle(
+        selectedPairs.flatMap((pair, pairId) => [
+          { content: pair.a, pairId },
+          { content: pair.b, pairId }
+        ])
+      );
+    }
+
+    function createCard(cardData, index) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "memory-card";
+      card.dataset.pairId = String(cardData.pairId);
+      const pairTheme = pairColors[cardData.pairId % pairColors.length];
+      card.style.setProperty("--pair-color", pairTheme.strong);
+      card.style.setProperty("--pair-soft-color", pairTheme.soft);
+      card.setAttribute("aria-label", `${index + 1}번 카드`);
+      card.innerHTML = `
+        <span class="card-inner">
+          <span class="card-face card-front">
+            <span class="question-mark">?</span>
+          </span>
+          <span class="card-face card-back">${cardData.content}</span>
+        </span>
+        <span class="correct-mark">✓</span>
+      `;
+      card.addEventListener("click", () => flipCard(card));
+      return card;
+    }
+
+    function renderBoard(faceDown = true) {
+      board.innerHTML = "";
+      board.className = `board cards-${selectedCardCount}`;
+
+      const deck = makeDeck();
+      deck.forEach((cardData, index) => {
+        const card = createCard(cardData, index);
+        if (!faceDown) card.classList.add("flipped");
+        board.appendChild(card);
+      });
+    }
+
+    function getScoreDetails() {
+      const targetTimes = {
+        8: 35,
+        12: 55,
+        16: 80,
+        20: 110
+      };
+
+      const baseScore = 1000;
+      const totalPairsForScore = selectedCardCount / 2;
+      const targetTime = targetTimes[selectedCardCount] || 80;
+
+      const mistakePenalty = Math.round(
+        200 * (mistakes / totalPairsForScore)
+      );
+
+      const timePenalty = Math.round(
+        200 * (elapsedSeconds / targetTime)
+      );
+
+      const totalScore = Math.max(
+        0,
+        baseScore - mistakePenalty - timePenalty
+      );
+
+      return { baseScore, mistakePenalty, timePenalty, totalScore };
+    }
+
+    function calculateScore() {
+      return getScoreDetails().totalScore;
+    }
+
+    function updateStatus() {
+      const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+      const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+      timerEl.textContent = `${minutes}:${seconds}`;
+      timerEl.classList.remove("warning");
+      score = calculateScore();
+      scoreEl.textContent = score;
+      mistakesEl.textContent = mistakes;
+      remainingPairsEl.textContent = totalPairs - matchedPairs;
+    }
+
+    function chooseCount(count) {
+      selectedCardCount = count;
+      totalPairs = count / 2;
+      matchedPairs = 0;
+      score = 0;
+      mistakes = 0;
+      elapsedSeconds = 0;
+      updateStatus();
+      renderBoard();
+    }
+
+
+    function pauseForCountDialog() {
+      changeDialogWasRunning = gameRunning;
+      boardLockedBeforeDialog = boardLocked;
+
+      if (gameRunning) {
+        clearInterval(timerId);
+        boardLocked = true;
+      }
+    }
+
+    function resumeAfterCountDialog() {
+      changeCountOverlay.hidden = true;
+      scoreBoardOverlay.hidden = true;
+      changeConfirmStep.hidden = false;
+      changeSelectStep.hidden = true;
+
+      if (changeDialogWasRunning && gameRunning) {
+        boardLocked = boardLockedBeforeDialog;
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          elapsedSeconds += 1;
+          updateStatus();
+        }, 1000);
+      }
+    }
+
+    function openCountChangeDialog() {
+      if (!gameRunning) return;
+
+      pauseForCountDialog();
+      changeCountMessage.textContent =
+        `현재 ${selectedCardCount}장 게임을 그만두고 게임 장수를 바꾸시겠습니까?
+현재 진행 내용은 사라지지만 최고기록은 유지됩니다.`;
+
+      changeConfirmStep.hidden = false;
+      changeSelectStep.hidden = true;
+      changeCountOverlay.hidden = false;
+    }
+
+    function showCountSelection() {
+      changeConfirmStep.hidden = true;
+      changeSelectStep.hidden = false;
+
+      modalCountButtons.forEach(button => {
+        const count = Number(button.dataset.newCount);
+        const isCurrent = count === selectedCardCount;
+        button.classList.toggle("current", isCurrent);
+        button.disabled = isCurrent;
+      });
+    }
+
+    function startWithNewCount(newCount) {
+      clearInterval(timerId);
+      clearTimeout(mismatchTimer);
+      changeCountOverlay.hidden = true;
+
+      gameRunning = false;
+      boardLocked = true;
+      firstCard = null;
+      secondCard = null;
+
+      chooseCount(newCount);
+      startGame();
+    }
+
+    function flipCard(card) {
+      if (
+        !gameRunning ||
+        boardLocked ||
+        card === firstCard ||
+        card.classList.contains("matched") ||
+        card.classList.contains("flipped")
+      ) return;
+
+      card.classList.add("flipped");
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      boardLocked = true;
+
+      if (firstCard.dataset.pairId === secondCard.dataset.pairId) {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        score += 2;
+        matchedPairs += 1;
+        resetTurn();
+        updateStatus();
+
+        if (matchedPairs === totalPairs) {
+          endGame();
+        }
+      } else {
+        mistakes += 1;
+        updateStatus();
+        mismatchTimer = setTimeout(() => {
+          if (firstCard) firstCard.classList.remove("flipped");
+          if (secondCard) secondCard.classList.remove("flipped");
+          resetTurn();
+        }, WRONG_DELAY);
+      }
+    }
+
+    function resetTurn() {
+      firstCard = null;
+      secondCard = null;
+      boardLocked = false;
+    }
+
+    function startGame() {
+      clearInterval(timerId);
+      clearTimeout(mismatchTimer);
+
+      introScreen.hidden = true;
+      gamePage.hidden = false;
+
+      score = 1000;
+      mistakes = 0;
+      matchedPairs = 0;
+      elapsedSeconds = 0;
+      firstCard = null;
+      secondCard = null;
+      boardLocked = false;
+      gameRunning = true;
+      totalPairs = selectedCardCount / 2;
+
+      renderBoard();
+      updateStatus();
+
+      timerId = setInterval(() => {
+        elapsedSeconds += 1;
+        updateStatus();
+      }, 1000);
+    }
+
+    function endGame() {
+      if (!gameRunning) return;
+
+      gameRunning = false;
+      boardLocked = true;
+      clearInterval(timerId);
+      clearTimeout(mismatchTimer);
+
+      document.querySelectorAll(".memory-card").forEach(card => {
+        card.disabled = true;
+      });
+
+      updateStatus();
+      const finalMinutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+      const finalSeconds = String(elapsedSeconds % 60).padStart(2, "0");
+
+      const details = getScoreDetails();
+      score = details.totalScore;
+
+      finalScoreEl.textContent = score;
+      resultTitle.textContent = "모든 짝을 찾았어요!";
+      resultMessage.textContent =
+        `오답 ${mistakes}회, 소요시간 ${finalMinutes}:${finalSeconds}로 카드 ${selectedCardCount}장을 모두 맞혔습니다.`;
+
+      baseScoreResult.textContent = details.baseScore;
+      mistakePenaltyResult.textContent = details.mistakePenalty;
+      timePenaltyResult.textContent = details.timePenalty;
+      totalScoreResult.textContent = details.totalScore;
+
+      const recordResult = saveScoreRecord(details.totalScore);
+
+      if (recordResult.isTopRecord) {
+        newRecordMessage.textContent = "🎉 새로운 통합 최고기록입니다!";
+      } else {
+        newRecordMessage.textContent =
+          `통합 순위 ${recordResult.rank}위 · 최고기록 ${recordResult.bestScore}점`;
+      }
+
+      renderHighScores();
+
+      challengeMessage.textContent =
+        "다른 카드 장수에도 도전해 보세요!";
+
+      resultOverlay.hidden = false;
+    }
+
+
+    const SCORE_RECORDS_KEY = "sqrtMemoryUnifiedScoreRecords";
+
+    function getScoreRecords() {
+      try {
+        const records = JSON.parse(localStorage.getItem(SCORE_RECORDS_KEY) || "[]");
+        return Array.isArray(records)
+          ? records.filter(record =>
+              record &&
+              Number.isFinite(Number(record.score)) &&
+              typeof record.recordedAt === "string"
+            )
+          : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveScoreRecord(scoreValue) {
+      const previousRecords = getScoreRecords();
+      const record = {
+        score: Number(scoreValue),
+        cardCount: selectedCardCount,
+        recordedAt: formatRecordDate(new Date())
+      };
+
+      const records = [...previousRecords, record]
+        .sort((a, b) => Number(b.score) - Number(a.score))
+        .slice(0, 10);
+
+      localStorage.setItem(SCORE_RECORDS_KEY, JSON.stringify(records));
+
+      const rank = records.findIndex(item => item === record) + 1;
+      return {
+        rank,
+        isTopRecord: rank === 1,
+        bestScore: records.length ? Number(records[0].score) : Number(scoreValue)
+      };
+    }
+
+    function formatRecordDate(date) {
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      const hour = String(date.getHours()).padStart(2, "0");
+      const minute = String(date.getMinutes()).padStart(2, "0");
+      return `${year}.${month}.${day}.${hour}:${minute}`;
+    }
+
+    function makeScoreRecordsMarkup() {
+      const records = getScoreRecords();
+
+      if (!records.length) {
+        return '<div class="empty-score-record">아직 등록된 점수 기록이 없습니다.</div>';
+      }
+
+      return records.map((record, index) => `
+        <div class="score-record-item">
+          <span class="score-record-rank">${index + 1}위</span>
+          <span class="score-record-score">${Number(record.score)}점</span>
+          <span class="score-record-count">${record.cardCount ? `${record.cardCount}장` : "이전 기록"}</span>
+          <time class="score-record-date">${record.recordedAt}</time>
+        </div>
+      `).join("");
+    }
+
+    function renderHighScores() {
+      const markup = makeScoreRecordsMarkup();
+      highScoreList.innerHTML = markup;
+      scoreBoardList.innerHTML = markup;
+    }
+
+    function openScoreBoard() {
+      renderHighScores();
+
+      scoreBoardWasRunning = gameRunning;
+      boardLockedBeforeScoreBoard = boardLocked;
+
+      if (gameRunning) {
+        clearInterval(timerId);
+        boardLocked = true;
+      }
+
+      scoreBoardOverlay.hidden = false;
+    }
+
+    function closeScoreBoardAndResume() {
+      scoreBoardOverlay.hidden = true;
+
+      if (scoreBoardWasRunning && gameRunning) {
+        boardLocked = boardLockedBeforeScoreBoard;
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          elapsedSeconds += 1;
+          updateStatus();
+        }, 1000);
+      }
+    }
+
+
+    function resetToStart() {
+      resultOverlay.hidden = true;
+      changeCountOverlay.hidden = true;
+      newRecordMessage.textContent = "";
+      gamePage.hidden = true;
+      introScreen.hidden = false;
+      score = 0;
+      mistakes = 0;
+      matchedPairs = 0;
+      elapsedSeconds = 0;
+      totalPairs = selectedCardCount / 2;
+      gameRunning = false;
+      updateStatus();
+      renderBoard();
+    }
+
+
+    scoreBoardButton.addEventListener("click", openScoreBoard);
+    closeScoreBoard.addEventListener("click", closeScoreBoardAndResume);
+    changeCountButton.addEventListener("click", openCountChangeDialog);
+    confirmChangeNo.addEventListener("click", resumeAfterCountDialog);
+    confirmChangeYes.addEventListener("click", showCountSelection);
+    cancelCountSelection.addEventListener("click", resumeAfterCountDialog);
+
+    modalCountButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        startWithNewCount(Number(button.dataset.newCount));
+      });
+    });
+
+    introStartButton.addEventListener("click", startGame);
+    restartButton.addEventListener("click", resetToStart);
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+
+      if (!scoreBoardOverlay.hidden) {
+        closeScoreBoardAndResume();
+        return;
+      }
+
+      if (!changeCountOverlay.hidden) {
+        resumeAfterCountDialog();
+      }
+    });
+
+    renderBoard();
+    updateStatus();
+    renderHighScores();
+  </script>
+</body>
+</html>
